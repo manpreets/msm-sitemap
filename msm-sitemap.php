@@ -119,6 +119,29 @@ class Metro_Sitemap {
 		add_action( 'admin_menu', array( __CLASS__, 'metro_sitemap_menu' ) );
 		add_action( 'msm_cron_update_sitemap', array( __CLASS__, 'update_sitemap_from_modified_posts' ) );
 		add_action( 'wp_ajax_msm-sitemap-get-sitemap-counts', array( __CLASS__, 'ajax_get_sitemap_counts' ) );
+
+		// Static-path daily sitemap URLs use WP's rewrite engine to parse yyyy/mm/dd, but WP
+		// never copies matched rewrite query vars into $_GET (only into $wp->query_vars/$GLOBALS),
+		// and templates/full-sitemaps.php reads $_GET directly. Bridge the values across before
+		// the template loads.
+		add_action( 'template_redirect', array( __CLASS__, 'bridge_sitemap_date_query_vars_to_get' ), 1 );
+	}
+
+	/**
+	 * Bridge rewrite-matched yyyy/mm/dd query vars into $_GET for the pretty-path
+	 * daily sitemap URLs, since templates/full-sitemaps.php reads $_GET directly.
+	 */
+	public static function bridge_sitemap_date_query_vars_to_get() {
+		if ( 'true' !== get_query_var( 'sitemap' ) ) {
+			return;
+		}
+
+		foreach ( array( 'yyyy', 'mm', 'dd' ) as $key ) {
+			$value = get_query_var( $key );
+			if ( '' !== $value && ! isset( $_GET[ $key ] ) ) {
+				$_GET[ $key ] = $value; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			}
+		}
 	}
 
 	/**
@@ -134,6 +157,18 @@ class Metro_Sitemap {
 			add_rewrite_rule( '^sitemap-([0-9]{4}).xml$', 'index.php?sitemap=true&sitemap-year=$matches[1]', 'top' );
 		} else {
 			add_rewrite_rule( '^sitemap.xml$', 'index.php?sitemap=true', 'top' );
+
+			// Register static-path daily archive URLs (/sitemap-yyyy-mm-dd.xml) so GSC
+			// treats each day as a unique URL rather than deduplicating entries that share
+			// the same base path when only the query string differs.
+			add_rewrite_tag( '%yyyy%', '([0-9]{4})' );
+			add_rewrite_tag( '%mm%', '([0-9]{2})' );
+			add_rewrite_tag( '%dd%', '([0-9]{2})' );
+			add_rewrite_rule(
+				'^sitemap-([0-9]{4})-([0-9]{2})-([0-9]{2})\.xml$',
+				'index.php?sitemap=true&yyyy=$matches[1]&mm=$matches[2]&dd=$matches[3]',
+				'top'
+			);
 		}
 	}
 

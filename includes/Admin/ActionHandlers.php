@@ -102,6 +102,18 @@ class Action_Handlers {
 	}
 
 	/**
+	 * Handle saving the URL format setting (query string vs. filename).
+	 */
+	public static function handle_save_url_format() {
+		$format = isset( $_POST['msm_sitemap_url_format'] ) ? sanitize_key( $_POST['msm_sitemap_url_format'] ) : 'qs';
+		if ( ! in_array( $format, array( 'qs', 'filename' ), true ) ) {
+			$format = 'qs';
+		}
+		update_option( 'msm_sitemap_url_format', $format );
+		Notifications::show_success( __( 'Sitemap URL format saved.', 'msm-sitemap' ) );
+	}
+
+	/**
 	 * Handle reset sitemap data action
 	 */
 	public static function handle_reset_data() {

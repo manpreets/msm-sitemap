@@ -45,6 +45,7 @@ class UI {
 
 			<?php self::render_stats_section(); ?>
 			<?php self::render_latest_sitemaps_section(); ?>
+			<?php self::render_url_format_section(); ?>
 			<?php self::render_cron_section(); ?>
 			<?php self::render_generate_section(); ?>
 			
@@ -73,6 +74,9 @@ class UI {
 		
 		// Route to appropriate action handler
 		switch ( $action ) {
+			case 'msm_save_url_format':
+				Action_Handlers::handle_save_url_format();
+				break;
 			case 'Enable Automatic Updates':
 				Action_Handlers::handle_enable_cron();
 				break;
@@ -138,6 +142,36 @@ class UI {
 		);
 		?>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Render the URL format settings section
+	 */
+	private static function render_url_format_section() {
+		$current = get_option( 'msm_sitemap_url_format', 'qs' );
+		?>
+		<h2><?php esc_html_e( 'Daily Sitemap URL Format', 'msm-sitemap' ); ?></h2>
+		<form action="<?php echo menu_page_url( 'metro-sitemap', false ); ?>" method="post" style="margin-bottom: 20px;">
+			<?php wp_nonce_field( 'msm-sitemap-action' ); ?>
+			<input type="hidden" name="action" value="msm_save_url_format">
+			<p>
+				<label style="display: block; margin-bottom: 8px;">
+					<input type="radio" name="msm_sitemap_url_format" value="qs" <?php checked( $current, 'qs' ); ?>>
+					<?php esc_html_e( 'Query string', 'msm-sitemap' ); ?>
+					<code style="margin-left: 6px;">/sitemap.xml?yyyy=2026&amp;mm=06&amp;dd=16</code>
+				</label>
+				<label style="display: block;">
+					<input type="radio" name="msm_sitemap_url_format" value="filename" <?php checked( $current, 'filename' ); ?>>
+					<?php esc_html_e( 'Filename-based', 'msm-sitemap' ); ?>
+					<code style="margin-left: 6px;">/sitemap-2026-06-16.xml</code>
+				</label>
+			</p>
+			<p class="description" style="margin-top: 4px;">
+				<?php esc_html_e( 'Filename-based URLs give each daily archive a unique path, which avoids Google Search Console deduplicating entries that share the same base path. After changing this setting, flush rewrite rules (Settings → Permalinks → Save) and regenerate your sitemap.', 'msm-sitemap' ); ?>
+			</p>
+			<p><input type="submit" class="button-primary" value="<?php esc_attr_e( 'Save URL Format', 'msm-sitemap' ); ?>"></p>
+		</form>
 		<?php
 	}
 

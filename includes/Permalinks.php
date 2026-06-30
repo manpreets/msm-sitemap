@@ -47,6 +47,12 @@ class Permalinks {
 			$year  = $matches[1];
 			$month = $matches[2];
 			$day   = $matches[3];
+			if ( Site::use_filename_urls() ) {
+				// Use a static path for daily archives so GSC treats each day as a unique URL
+				// rather than deduplicating entries that share the same base path when only the
+				// query string differs.
+				return Site::get_home_url( "/sitemap-$year-$month-$day.xml" );
+			}
 			return Site::get_home_url( "/sitemap.xml?yyyy=$year&mm=$month&dd=$day" );
 		}
 		// Fallback: return the default permalink if the date format is unexpected.

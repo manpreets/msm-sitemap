@@ -141,15 +141,22 @@ class SitemapIndexEntryFactory {
 				'dd' => $day,
 			);
 			$base_url   = Site::get_sitemap_index_url( (int) $year );
-		} else {
-			$query_args = array(
-				'yyyy' => $year,
-				'mm'   => $month,
-				'dd'   => $day,
-			);
-			$base_url   = Site::get_sitemap_index_url();
+
+			return add_query_arg( $query_args, $base_url );
 		}
 
-		return add_query_arg( $query_args, $base_url );
+		if ( Site::use_filename_urls() ) {
+			// Use a static path for daily archives so GSC treats each day as a unique URL
+			// rather than deduplicating entries that share the same base path when only the
+			// query string differs.
+			return home_url( sprintf( '/sitemap-%s-%s-%s.xml', $year, $month, $day ) );
+		}
+
+		$query_args = array(
+			'yyyy' => $year,
+			'mm'   => $month,
+			'dd'   => $day,
+		);
+		return add_query_arg( $query_args, Site::get_sitemap_index_url() );
 	}
 }

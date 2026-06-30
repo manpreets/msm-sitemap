@@ -52,6 +52,16 @@ class Site {
 	}
 
 	/**
+	 * Whether daily sitemap URLs use static filenames (/sitemap-yyyy-mm-dd.xml)
+	 * instead of query strings (/sitemap.xml?yyyy=...&mm=...&dd=...).
+	 *
+	 * @return bool
+	 */
+	public static function use_filename_urls(): bool {
+		return 'filename' === get_option( 'msm_sitemap_url_format', 'qs' );
+	}
+
+	/**
 	 * Get the sitemap index URL based on configuration.
 	 *
 	 * @param int|null $year Optional year for year-based indexing.
